@@ -1,0 +1,397 @@
+@import "tailwindcss";
+
+/*
+  CHARM design tokens
+  -------------------
+  Palette (named, not "glass + white"):
+    Ink        #0A0E1A  — dark-mode base
+    Ink Soft   #121A2C  — dark-mode panel base (before glass blur)
+    Cloud      #F4F6EF  — light-mode base
+    Cloud Soft #FFFFFF  — light-mode panel base
+    Pulse      #2F9E64  — signature clover-green accent (primary CTAs, calorie hero)
+    Glass Teal #33D6C6  — calm / health-suitability accent
+    Signal     #FFB84D  — macro / warmth accent
+    Violet     #7C6FF0  — workout / muscle accent
+    Clover Neon #1EDB6B — logo mark stroke + glow (same across both themes)
+
+  Type:
+    Display: "Sora"   — headings, the hero calorie number's label
+    Body:    "Inter"  — running text, UI labels
+    Data:    "JetBrains Mono" — every calorie/macro/rep figure, without exception
+*/
+
+@theme {
+  --color-ink: #0a0e1a;
+  --color-ink-soft: #121a2c;
+  --color-cloud: #f4f6ef;
+  --color-cloud-soft: #ffffff;
+  --color-pulse: #2f9e64;
+  --color-pulse-dim: #7fcb9e;
+  --color-glass-teal: #33d6c6;
+  --color-signal: #ffb84d;
+  --color-violet: #7c6ff0;
+
+  --font-display: "Sora", "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --bg-base: var(--color-cloud);
+  --bg-panel: color-mix(in srgb, var(--color-cloud-soft) 55%, transparent);
+  --bg-panel-solid: var(--color-cloud-soft);
+  --border-glass: color-mix(in srgb, #0a0e1a 8%, transparent);
+  --text-primary: #14171f;
+  --text-secondary: #5b6172;
+  --shadow-glass: 0 8px 32px rgba(15, 20, 35, 0.08);
+  --color-clover-neon: #1edb6b;
+
+  /* Healthtech background tokens (light) */
+  --bg-surface-a: #f6f8f6;
+  --bg-surface-b: #eef1f6;
+  --dot-color: rgba(20, 30, 25, 0.10);
+  --pulse-trace-color: rgba(47, 158, 100, 0.35);
+  --bg-illustration: url("/backgrounds/runners-light.png");
+  --bg-illustration-opacity: 0.9;
+}
+
+[data-theme="dark"] {
+  --bg-base: var(--color-ink);
+  --bg-panel: color-mix(in srgb, var(--color-ink-soft) 55%, transparent);
+  --bg-panel-solid: var(--color-ink-soft);
+  --border-glass: color-mix(in srgb, #ffffff 10%, transparent);
+  --bg-illustration: url("/backgrounds/runners-dark.png");
+  --bg-illustration-opacity: 1;
+  --text-primary: #f2f3f7;
+  --text-secondary: #9aa2b8;
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.35);
+
+  /* Healthtech background tokens (dark) */
+  --bg-surface-a: #0a0e1a;
+  --bg-surface-b: #0d1420;
+  --dot-color: rgba(255, 255, 255, 0.06);
+  --pulse-trace-color: rgba(30, 219, 107, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-data {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* --- Glass panel utility --- */
+.glass-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-glass);
+  border-radius: 20px;
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: var(--shadow-glass);
+}
+
+.glass-panel-solid {
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--border-glass);
+  border-radius: 20px;
+  box-shadow: var(--shadow-glass);
+}
+
+/* --- Healthtech background: dot-grid data surface, theme-swapped runner
+   illustration, two slow-drifting accent glows, and a handful of rising
+   "firefly" data-pulse dots. Restrained, not decorative wallpaper. --- */
+.mesh-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--bg-surface-a) 0%, var(--bg-base) 45%, var(--bg-surface-b) 100%);
+}
+
+.dot-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 40%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 40%, transparent 90%);
+}
+
+.bg-glow {
+  position: absolute;
+  width: 46vw;
+  height: 46vw;
+  max-width: 560px;
+  max-height: 560px;
+  border-radius: 50%;
+  filter: blur(90px);
+  animation: bg-drift 16s ease-in-out infinite;
+}
+
+.bg-glow--a {
+  top: -14%;
+  right: -8%;
+  background: radial-gradient(circle, var(--color-pulse) 0%, transparent 68%);
+  opacity: 0.16;
+  animation-duration: 17s;
+}
+
+.bg-glow--b {
+  bottom: -18%;
+  left: -10%;
+  width: 38vw;
+  height: 38vw;
+  max-width: 460px;
+  max-height: 460px;
+  background: radial-gradient(circle, var(--color-glass-teal) 0%, transparent 68%);
+  opacity: 0.12;
+  animation-duration: 21s;
+  animation-delay: -6s;
+}
+
+[data-theme="dark"] .bg-glow--a {
+  opacity: 0.14;
+}
+
+[data-theme="dark"] .bg-glow--b {
+  opacity: 0.1;
+}
+
+@keyframes bg-drift {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(3%, 4%) scale(1.1);
+  }
+}
+
+.bg-illustration {
+  position: absolute;
+  inset: 0;
+  background-image: var(--bg-illustration);
+  background-repeat: no-repeat;
+  background-position: bottom center;
+  background-size: min(1600px, 130%) auto;
+  opacity: var(--bg-illustration-opacity);
+  animation: bg-illustration-float 7s ease-in-out infinite;
+}
+
+@keyframes bg-illustration-float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Fade the illustration's own top edge into the page so it never
+   competes with foreground glass panels higher up the screen. */
+.bg-illustration-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--bg-base) 0%, transparent 40%);
+}
+
+/* Rising "firefly" data-pulse dots — small glowing points drifting
+   upward and fading. Staggered via animation-delay in MeshBackground.tsx. */
+.data-pulse-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-pulse);
+  box-shadow: 0 0 8px 1px var(--pulse-trace-color);
+  opacity: 0;
+  animation: data-pulse-rise 8s ease-in infinite;
+}
+
+@keyframes data-pulse-rise {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.8;
+  }
+
+  85% {
+    opacity: 0.4;
+  }
+
+  100% {
+    transform: translateY(-140px);
+    opacity: 0;
+  }
+}
+
+/* --- Vignette: subtle corner darkening for depth, no animation needed --- */
+.bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 90% 80% at 50% 30%, transparent 55%, rgba(0, 0, 0, 0.10) 100%);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .bg-vignette {
+  background: radial-gradient(ellipse 90% 80% at 50% 30%, transparent 50%, rgba(0, 0, 0, 0.35) 100%);
+}
+
+/* --- Signature motif: PulseRing (used sparingly — see PulseRing.tsx) --- */
+@keyframes pulse-ring-expand {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+
+  80% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* --- Clover logo: ambient bloom + in-SVG glow layer, both pulsating --- */
+.charm-clover-ambient-glow {
+  background: radial-gradient(circle, var(--color-clover-neon) 0%, transparent 70%);
+  filter: blur(14px);
+  opacity: 0.35;
+  animation: charm-clover-pulse 2.4s ease-in-out infinite;
+}
+
+.charm-clover-glow-layer {
+  animation: charm-clover-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes charm-clover-pulse {
+
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* --- Sidebar polish: left-accent nav, section divider, profile card,
+   footer legal block --- */
+.nav-divider {
+  height: 1px;
+  margin: 16px 4px;
+  background: var(--border-glass);
+}
+
+.nav-item {
+  position: relative;
+  padding-left: 18px;
+}
+
+.nav-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 0;
+  border-radius: 2px;
+  background: var(--color-pulse);
+  transition: height 0.18s ease;
+}
+
+.nav-item--active::before {
+  height: 60%;
+}
+
+.profile-card {
+  border-radius: 14px;
+  border: 1px solid var(--border-glass);
+  background: var(--bg-panel-solid);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.profile-card:hover {
+  border-color: var(--color-pulse);
+  transform: translateY(-1px);
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--border-glass);
+  padding-top: 14px;
+  margin-top: 4px;
+}
+
+.sidebar-footer a {
+  color: var(--color-pulse);
+  text-decoration: none;
+}
+
+.sidebar-footer a:hover {
+  text-decoration: underline;
+}
+
+/* --- Reduced motion: disable all looping/ambient animation --- */
+@media (prefers-reduced-motion: reduce) {
+  .pulse-ring-wave {
+    animation: none !important;
+    display: none !important;
+  }
+
+  .charm-clover-ambient-glow,
+  .charm-clover-glow-layer {
+    animation: none !important;
+    opacity: 0.6 !important;
+  }
+
+  .bg-glow {
+    animation: none !important;
+  }
+
+  .bg-illustration {
+    animation: none !important;
+  }
+
+  .data-pulse-dot {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

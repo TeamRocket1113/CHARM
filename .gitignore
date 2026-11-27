@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.env
+venv/
+node_modules/
+dist/
+backend/app/data/recipes.json
+*.db
+.DS_Store
+
+# Editors / logs
+.vscode/
+.idea/
+*.log
+*.tsbuildinfo
+.venv/
